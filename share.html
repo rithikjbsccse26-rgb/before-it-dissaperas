@@ -1,23 +1,163 @@
+
 <!DOCTYPE html>
-<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Share a Memory | Before It Disappears</title><link rel="stylesheet" href="style.css"></head><body>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Share a Memory | Before It Disappears</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
 <nav class="nav">
-<a class="brand" href="index.html">Before It <span>Disappears.</span></a>
-<button class="menu-btn" id="menuBtn" aria-label="Open menu">☰</button>
-<div class="navlinks" id="navLinks">
-<a href="index.html">Home</a><a href="memories.html">Memories</a><a href="share.html">Share</a>
-<a href="places.html">Places</a><a href="timeline.html">Timeline</a><a href="dashboard.html">Dashboard</a>
-<a href="favourites.html">Favourites</a><a href="profile.html">Profile</a><a href="about.html">About</a><a href="faq.html">FAQ</a>
-</div></nav>
-<header class="pagehead"><p class="eyebrow">ADD YOUR STORY</p><h1>Every memory starts somewhere.</h1><p>Write about a moment and keep it in your archive.</p></header>
-<main class="section"><div class="form-wrap"><p class="eyebrow">YOUR STORY BELONGS HERE</p><h2>Preserve a memory</h2>
-<form id="memoryForm">
-<label for="title">Memory title</label><input id="title" maxlength="60" placeholder="Example: Summer evenings" required>
-<label for="place">Place name</label><input id="place" maxlength="70" placeholder="Where did it happen?" required>
-<label for="category">Category</label><select id="category" required><option value="">Choose category</option><option>Travel</option><option>Childhood</option><option>Friends</option><option>Nature</option><option>Family</option><option>Other</option></select>
-<label for="memoryDate">Date of memory</label><input id="memoryDate" type="date">
-<label for="story">Your story</label><textarea id="story" rows="6" maxlength="1200" placeholder="Write your memory..." required></textarea>
-<label for="photo">Photograph (optional, up to 1 MB)</label><input id="photo" type="file" accept="image/*"><img id="preview" class="preview" alt="Photo preview" hidden>
-<button class="btn" type="submit">Save this memory ♥</button><p id="formMessage" class="message" aria-live="polite"></p>
-</form></div></main><footer><strong>BEFORE IT DISAPPEARS © 2026</strong><p>A little archive for the moments we carry with us.</p><small>Frontend demonstration project · Data is stored in this browser</small></footer><script src="script.js"></script>
-</body></html>
+    <a class="brand" href="index.html">Before It <span>Disappears.</span></a>
+    <button class="menu-btn" id="menuBtn" aria-label="Open menu">☰</button>
+    <div class="navlinks" id="navLinks">
+        <a href="index.html">Home</a>
+        <a href="memories.html">Memories</a>
+        <a href="share.html">Share</a>
+        <a href="places.html">Places</a>
+        <a href="timeline.html">Timeline</a>
+        <a href="dashboard.html">Dashboard</a>
+        <a href="favourites.html">Favourites</a>
+        <a href="profile.html">Profile</a>
+        <a href="about.html">About</a>
+        <a href="faq.html">FAQ</a>
+    </div>
+</nav>
+
+<header class="pagehead">
+    <p class="eyebrow">ADD YOUR STORY</p>
+    <h1>Every memory starts somewhere.</h1>
+    <p>Write about a moment and keep it in your archive.</p>
+</header>
+
+<main class="section">
+    <div class="form-wrap">
+        <p class="eyebrow">YOUR STORY BELONGS HERE</p>
+        <h2>Preserve a memory</h2>
+
+        <form id="memoryForm"
+              action="save_memory.php"
+              method="POST"
+              enctype="multipart/form-data">
+
+            <label for="title">Memory title</label>
+            <input
+                id="title"
+                name="title"
+                maxlength="60"
+                placeholder="Example: Summer evenings"
+                required
+            >
+
+            <label for="place">Place name</label>
+            <input
+                id="place"
+                name="place"
+                maxlength="70"
+                placeholder="Where did it happen?"
+                required
+            >
+
+            <label for="category">Category</label>
+            <select id="category" name="category" required>
+                <option value="">Choose category</option>
+                <option>Travel</option>
+                <option>Childhood</option>
+                <option>Friends</option>
+                <option>Nature</option>
+                <option>Family</option>
+                <option>Other</option>
+            </select>
+
+            <label for="memoryDate">Date of memory</label>
+            <input
+                id="memoryDate"
+                name="memoryDate"
+                type="date"
+            >
+
+            <label for="story">Your story</label>
+            <textarea
+                id="story"
+                name="story"
+                rows="6"
+                maxlength="1200"
+                placeholder="Write your memory..."
+                required
+            ></textarea>
+
+            <label for="photo">Photograph (optional, up to 1 MB)</label>
+            <input
+                id="photo"
+                name="photo"
+                type="file"
+                accept="image/*"
+            >
+
+            <img
+                id="preview"
+                class="preview"
+                alt="Photo preview"
+                hidden
+            >
+
+            <button class="btn" type="submit">
+                Save this memory ♥
+            </button>
+
+            <p id="formMessage" class="message" aria-live="polite"></p>
+
+        </form>
+    </div>
+</main>
+
+<footer>
+    <strong>BEFORE IT DISAPPEARS © 2026</strong>
+    <p>A little archive for the moments we carry with us.</p>
+    <small>Digital memory archive · PHP and MySQL</small>
+</footer>
+
+<script>
+// Mobile navigation
+const menuBtn = document.getElementById("menuBtn");
+
+if (menuBtn) {
+    menuBtn.onclick = function () {
+        document.getElementById("navLinks").classList.toggle("open");
+    };
+}
+
+// Photograph preview
+const photo = document.getElementById("photo");
+const preview = document.getElementById("preview");
+
+photo.addEventListener("change", function () {
+    const file = photo.files[0];
+
+    if (!file) {
+        preview.hidden = true;
+        return;
+    }
+
+    if (!file.type.startsWith("image/") || file.size > 1024 * 1024) {
+        alert("Please choose an image smaller than 1 MB.");
+        photo.value = "";
+        preview.hidden = true;
+        return;
+    }
+
+    const reader = new FileReader();
+
+    reader.onload = function () {
+        preview.src = reader.result;
+        preview.hidden = false;
+    };
+
+    reader.readAsDataURL(file);
+});
+</script>
+
+</body>
+</html>
